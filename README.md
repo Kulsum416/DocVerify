@@ -1,2 +1,138 @@
 # DocVerify
-A QR-based document authenticity and integrity verification system using SHA-256 hashing.
+### A QR-Based Document Authenticity and Integrity Verification System
+
+## Project Overview
+DocVerify is a web-based application developed using Python and Flask to check the integrity of PDF documents using SHA-256 cryptographic hashing.
+
+An administrator can register PDF documents and generate QR-based verification links. A recipient can open the verification link, upload a PDF, and check whether it matches the originally registered document.
+
+## Key Features
+- Admin login and authentication.
+- PDF document registration.
+- SHA-256 hash generation.
+- Unique document ID generation.
+- QR-code-based verification links.
+- PDF file and structural validation.
+- Modified document detection.
+- Verification history with search and filters.
+- Dashboard statistics and verification analytics.
+- CSRF protection.
+- Maximum upload size of 5 MB.
+
+## Technologies Used
+- **Backend:** Python, Flask
+- **Frontend:** HTML, CSS, Bootstrap, JavaScript
+- **Database:** SQLite
+- **Integrity verification:** SHA-256
+- **QR generation:** qrcode, Pillow
+- **Authentication:** Werkzeug password hashing
+- **CSRF protection:** Flask-WTF
+- **PDF validation:** pypdf
+- **Charts:** Chart.js
+
+## How It Works
+1. The administrator logs into the application.
+2. The administrator registers a PDF with its title and issuer.
+3. The application validates the PDF and calculates its SHA-256 hash.
+4. A unique document ID and QR verification link are generated.
+5. The recipient opens the verification link and uploads the PDF.
+6. The application validates the uploaded file and calculates its hash.
+7. The uploaded hash is compared with the registered hash.
+8. The application displays either Verified or Integrity Mismatch.
+9. The verification result is stored in the history.
+
+## Project Structure
+```text
+DocVerify/
+├── app.py
+├── database.py
+├── requirements.txt
+├── README.md
+├── .env.example
+├── .gitignore
+├── run_docverify.bat
+├── templates/
+└── static/
+```
+
+## Installation
+
+### 1. Clone the repository
+```bash
+git clone https://github.com/Kulsum416/DocVerify.git
+cd DocVerify
+```
+
+### 2. Create and activate a virtual environment
+```bash
+python -m venv venv
+```
+Windows PowerShell:
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+### 3. Install dependencies
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Configure environment variables
+Create a `.env` file in the project root using `.env.example` as a reference. Set your own secret key, administrator username, and strong password.
+
+Generate a secret key using:
+```bash
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Never upload your actual `.env` file to GitHub.
+
+### 5. Create the QR directory
+```powershell
+New-Item -ItemType Directory -Force generated_qr
+```
+
+### 6. Start the application
+```bash
+python app.py
+```
+
+Open `http://127.0.0.1:5000/login` in your browser.
+
+## Security Mechanisms
+- SHA-256 hashing for document integrity checking.
+- Password hashing for administrator credentials.
+- CSRF protection for form submissions.
+- HttpOnly and SameSite session cookie settings.
+- Generated storage filenames.
+- PDF extension, signature, and structural validation.
+- 5 MB upload-size restriction.
+- Parameterized SQL queries.
+
+## Testing Performed
+- Original registered PDF: Verified.
+- Modified PDF: Integrity Mismatch.
+- Text file renamed with a PDF extension: Rejected.
+- Invalid or corrupted PDF: Rejected.
+- Admin-only routes without login: Redirected to login.
+- File exceeding 5 MB: Rejected.
+- Dashboard statistics and verification history: Tested.
+
+## Limitations
+- QR verification links currently use localhost and are intended for local testing.
+- Mobile and public verification require deployment using a publicly accessible HTTPS URL.
+- SHA-256 verifies file integrity, not the identity of the document issuer.
+- The application does not perform malware scanning.
+- Password-protected PDFs are rejected.
+- SQLite is used for local database storage.
+- Even a visually unchanged PDF can produce a different hash if it is re-saved or re-exported.
+
+## Future Enhancements
+- Public HTTPS deployment.
+- Mobile QR scanning.
+- Digital signature integration.
+- Malware scanning.
+- Improved database scalability and backup.
+
+## Conclusion
+DocVerify demonstrates how cryptographic hashing, PDF validation, QR-based verification, and web application security mechanisms can be combined to detect unauthorized modifications to registered PDF documents.

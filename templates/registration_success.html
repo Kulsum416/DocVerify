@@ -1,0 +1,258 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration Successful | DocVerify</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .success-page {
+            min-height: 100vh;
+            background: #f4f7fb;
+            padding: 45px 16px;
+        }
+
+        .success-container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .success-card {
+            background: #ffffff;
+            border: 1px solid #e5eaf1;
+            border-radius: 18px;
+            padding: 38px;
+            box-shadow: 0 12px 35px rgba(25, 42, 70, 0.07);
+        }
+
+        .success-icon {
+            width: 66px;
+            height: 66px;
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #e6f7ef;
+            color: #15945f;
+            font-size: 34px;
+            font-weight: 700;
+        }
+
+        .success-heading {
+            color: #172b4d;
+            font-weight: 750;
+        }
+
+        .success-subtitle {
+            color: #68778c;
+            font-size: 15px;
+        }
+
+        .document-summary {
+            background: #f7f9fc;
+            border: 1px solid #e7edf4;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: left;
+        }
+
+        .detail-label {
+            color: #718096;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            color: #243b53;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .qr-panel {
+            margin: 26px auto;
+            padding: 24px;
+            max-width: 390px;
+            border: 1px solid #e5eaf1;
+            border-radius: 14px;
+            background: #ffffff;
+        }
+
+        .qr-image {
+            width: 250px;
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 16px auto;
+        }
+
+        .qr-caption {
+            color: #68778c;
+            font-size: 14px;
+        }
+
+        .action-button {
+            min-width: 190px;
+            padding: 11px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .usage-note {
+            background: #eef5ff;
+            border: 1px solid #d9e8ff;
+            border-radius: 10px;
+            padding: 16px;
+            color: #385477;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        @media (max-width: 576px) {
+            .success-card {
+                padding: 24px 18px;
+            }
+
+            .action-button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body class="success-page">
+
+    {% set verification_url = url_for(
+        'verify_document',
+        document_id=document['document_id'],
+        _external=True
+    ) %}
+
+    <main class="success-container">
+        <section class="success-card text-center">
+
+            <div class="success-icon">✓</div>
+
+            <p class="text-success fw-bold text-uppercase small mb-2">
+                Registration Complete
+            </p>
+
+            <h1 class="success-heading h2 mb-2">
+                Your document is registered!
+            </h1>
+
+            <p class="success-subtitle mb-4">
+                DocVerify has stored the document details and its SHA-256 integrity hash.
+            </p>
+
+            <div class="document-summary mb-4">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <div class="detail-label">Document Title</div>
+                        <div class="detail-value">{{ document["title"] }}</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="detail-label">Issuer</div>
+                        <div class="detail-value">{{ document["issuer"] }}</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="detail-label">Document ID</div>
+                        <div class="detail-value">{{ document["document_id"] }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="qr-panel">
+                <h2 class="h5 fw-bold mb-1">Document Verification QR Code</h2>
+                <p class="qr-caption mb-2">
+                    Scan this code to open the verification page.
+                </p>
+
+                <img
+                    src="{{ url_for('display_qr', document_id=document['document_id']) }}"
+                    alt="QR code for document verification"
+                    class="qr-image"
+                >
+
+                <p class="qr-caption mb-3">
+                    Keep this QR code with the registered document.
+                </p>
+
+                <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
+                    <a
+                        href="{{ url_for('display_qr', document_id=document['document_id'], download=1) }}"
+                        class="btn btn-primary action-button"
+                    >
+                        Download QR Code
+                    </a>
+
+                    <button
+                        type="button"
+                        class="btn btn-outline-primary action-button"
+                        id="copyLinkButton"
+                        data-verification-url="{{ verification_url }}"
+                    >
+                        Copy Verification Link
+                    </button>
+                </div>
+
+                <div id="copyMessage" class="small text-success mt-2" role="status"></div>
+            </div>
+
+            <div class="usage-note mb-4">
+                <strong>How does the QR code work?</strong>
+                <ol class="mt-2 mb-0 ps-3">
+                    <li>The recipient scans the QR code.</li>
+                    <li>The document verification page opens.</li>
+                    <li>The recipient uploads the PDF they received.</li>
+                    <li>DocVerify compares its SHA-256 hash with the registered hash and displays the result.</li>
+                </ol>
+            </div>
+
+            <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
+                <a
+                    href="{{ url_for('register_document') }}"
+                    class="btn btn-outline-primary action-button"
+                >
+                    Register Another Document
+                </a>
+
+                <a
+                    href="{{ url_for('dashboard') }}"
+                    class="btn btn-outline-secondary action-button"
+                >
+                    Back to Dashboard
+                </a>
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+        const copyButton = document.getElementById("copyLinkButton");
+        const copyMessage = document.getElementById("copyMessage");
+
+        copyButton.addEventListener("click", async function () {
+            const verificationUrl = this.dataset.verificationUrl;
+
+            try {
+                await navigator.clipboard.writeText(verificationUrl);
+                copyMessage.textContent = "Verification link copied successfully.";
+            } catch (error) {
+                copyMessage.textContent =
+                    "Copy failed. Please copy the link from the browser address bar.";
+            }
+        });
+    </script>
+
+</body>
+</html>

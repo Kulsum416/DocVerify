@@ -1,0 +1,269 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Verify Document | DocVerify</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="dv-page">
+
+    <div class="dv-header">
+
+        <a href="{{ url_for('dashboard') if session.get('admin_id') else url_for('verify_document', document_id=document['document_id']) }}"
+           class="dv-brand">
+
+            <div class="dv-brand-icon">D</div>
+
+            <div>
+                <strong>DocVerify</strong>
+                <span>DOCUMENT SECURITY</span>
+            </div>
+        </a>
+
+        {% if session.get('admin_id') %}
+            <a href="{{ url_for('select_document_to_verify') }}"
+               class="dv-back-link">
+                ← Back to Registered Documents
+            </a>
+        {% endif %}
+
+    </div>
+
+
+    <main class="dv-main">
+
+        <div class="dv-page-heading">
+
+            <div class="dv-heading-icon">✓</div>
+
+            <div>
+                <div class="dv-eyebrow">DOCUMENT INTEGRITY CHECK</div>
+                <h1>Verify Your Document</h1>
+                <p>Check whether your uploaded PDF matches its registered original.</p>
+            </div>
+
+        </div>
+
+
+        {% if document %}
+
+            <div class="dv-verification-layout">
+
+                <section class="dv-form-card">
+
+                    <div class="dv-card-heading">
+                        <div>
+                            <h2>Document Details</h2>
+                            <p>Review the registered document before verification.</p>
+                        </div>
+
+                        <span class="dv-registered-badge">
+                            REGISTERED
+                        </span>
+                    </div>
+
+
+                    <div class="dv-document-details">
+
+                        <div class="dv-detail-row">
+                            <span>Document Title</span>
+                            <strong>{{ document["title"] }}</strong>
+                        </div>
+
+                        <div class="dv-detail-row">
+                            <span>Issued By</span>
+                            <strong>{{ document["issuer"] }}</strong>
+                        </div>
+
+                        <div class="dv-detail-row">
+                            <span>Document ID</span>
+                            <strong class="dv-document-id">
+                                {{ document["document_id"] }}
+                            </strong>
+                        </div>
+
+                    </div>
+
+
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} mt-4" role="alert">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endwith %}
+
+
+                    <div class="dv-upload-heading">
+                        <h2>Upload Document for Verification</h2>
+                        <p>Select the PDF file you want to check against the registered original.</p>
+                    </div>
+
+
+                    <form method="POST" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <div class="dv-verify-upload">
+
+                            <div class="dv-upload-icon">↑</div>
+
+                            <h3>Select PDF Document</h3>
+
+                            <p>Choose the document from your computer.</p>
+
+                            <input type="file"
+                                   name="document"
+                                   accept=".pdf,application/pdf"
+                                   required>
+
+                            <small>PDF format only · Maximum size: 5 MB</small>
+
+                        </div>
+
+
+                        <button type="submit" class="dv-submit-button dv-verify-submit">
+                            Verify Document <span>→</span>
+                        </button>
+
+                    </form>
+
+
+                    {% if result %}
+
+                        {% if result == "Verified" %}
+
+                            <div class="dv-result-card dv-result-success">
+
+                                <div class="dv-result-icon">✓</div>
+
+                                <div>
+                                    <h3>Document Verified Successfully</h3>
+
+                                    <p>
+                                        The uploaded PDF matches the registered
+                                        original SHA-256 hash. No file-level
+                                        integrity mismatch was detected.
+                                    </p>
+                                </div>
+
+                            </div>
+
+                        {% else %}
+
+                            <div class="dv-result-card dv-result-danger">
+
+                                <div class="dv-result-icon">!</div>
+
+                                <div>
+                                    <h3>Integrity Mismatch Detected</h3>
+
+                                    <p>
+                                        The uploaded PDF does not match the
+                                        registered original SHA-256 hash.
+                                        The file may have been modified or
+                                        may be a different version.
+                                    </p>
+                                </div>
+
+                            </div>
+
+                        {% endif %}
+
+                    {% endif %}
+
+                </section>
+
+
+                <aside class="dv-information-panel">
+
+                    <div class="dv-info-card">
+
+                        <div class="dv-info-icon">#</div>
+
+                        <h3>SHA-256 Comparison</h3>
+
+                        <p>
+                            DocVerify calculates the hash of the uploaded PDF
+                            and compares it with the hash stored during registration.
+                        </p>
+
+                    </div>
+
+
+                    <div class="dv-info-card">
+
+                        <div class="dv-info-icon">✓</div>
+
+                        <h3>Verified Result</h3>
+
+                        <p>
+                            A matching hash indicates that the uploaded file
+                            is byte-for-byte identical to the registered file.
+                        </p>
+
+                    </div>
+
+
+                    <div class="dv-info-card">
+
+                        <div class="dv-info-icon">!</div>
+
+                        <h3>Mismatch Result</h3>
+
+                        <p>
+                            A different hash indicates that the uploaded file
+                            differs from the registered original.
+                        </p>
+
+                    </div>
+
+
+                    <div class="dv-security-note">
+                        <strong>Important Security Note</strong>
+
+                        <p>
+                            A matching hash confirms file integrity against
+                            the registered copy. It does not independently
+                            establish the identity of the issuer.
+                        </p>
+                    </div>
+
+                </aside>
+
+            </div>
+
+        {% else %}
+
+            <div class="dv-form-card text-center">
+                <h2>Document Not Found</h2>
+
+                <p class="text-muted">
+                    This document ID is not registered in DocVerify.
+                </p>
+
+                {% if session.get('admin_id') %}
+                    <a href="{{ url_for('select_document_to_verify') }}"
+                       class="dv-submit-button">
+                        Back to Registered Documents
+                    </a>
+                {% endif %}
+            </div>
+
+        {% endif %}
+
+
+        <footer class="dv-page-footer">
+            DocVerify © 2026
+            <span>QR-Based Document Authenticity &amp; Integrity Verification</span>
+        </footer>
+
+    </main>
+
+</body>
+</html>

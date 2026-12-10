@@ -1,0 +1,405 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Verification History | DocVerify</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .history-page {
+            min-height: 100vh;
+            background: #f4f7fb;
+            padding: 35px 16px;
+        }
+
+        .history-container {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .history-card {
+            background: white;
+            border: 1px solid #e5eaf1;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(25, 42, 70, 0.05);
+        }
+
+        .history-heading {
+            color: #172b4d;
+            font-weight: 750;
+        }
+
+        .history-subtitle {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .history-stat {
+            background: white;
+            border: 1px solid #e5eaf1;
+            border-radius: 12px;
+            padding: 18px;
+            height: 100%;
+        }
+
+        .history-stat-label {
+            color: #718096;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .history-stat-value {
+            color: #243b53;
+            font-size: 27px;
+            font-weight: 750;
+            margin-top: 5px;
+        }
+
+        .history-controls {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .history-controls input,
+        .history-controls select {
+            min-height: 43px;
+            border: 1px solid #dce3ec;
+            border-radius: 8px;
+            padding: 8px 12px;
+        }
+
+        .history-controls input {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .history-controls select {
+            min-width: 190px;
+            background: white;
+        }
+
+        .history-table th {
+            background: #f3f6fa;
+            color: #53657c;
+            font-size: 12px;
+            text-transform: uppercase;
+            white-space: nowrap;
+            padding: 15px 12px;
+        }
+
+        .history-table td {
+            padding: 15px 12px;
+            color: #35465c;
+            font-size: 13px;
+            vertical-align: middle;
+        }
+
+        .history-document {
+            font-weight: 650;
+            color: #243b53;
+        }
+
+        .history-id {
+            font-size: 11px;
+            color: #718096;
+            word-break: break-all;
+        }
+
+        .history-filename {
+            word-break: break-word;
+        }
+
+        .history-result {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .history-verified {
+            background: #e5f7ed;
+            color: #14804a;
+        }
+
+        .history-mismatch {
+            background: #fdeaea;
+            color: #c03939;
+        }
+
+        .history-empty {
+            text-align: center;
+            padding: 45px 15px;
+            color: #718096;
+        }
+
+        @media (max-width: 576px) {
+            .history-card {
+                padding: 17px;
+            }
+
+            .history-controls input,
+            .history-controls select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body class="history-page">
+
+    <main class="history-container">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+            <div>
+                <div class="text-primary fw-bold small text-uppercase mb-2">
+                    SECURITY MONITORING
+                </div>
+
+                <h1 class="history-heading h2 mb-1">
+                    Verification History
+                </h1>
+
+                <p class="history-subtitle mb-0">
+                    Monitor previous document integrity verification attempts.
+                </p>
+            </div>
+
+            <a href="{{ url_for('dashboard') }}"
+               class="btn btn-outline-primary">
+                ← Back to Dashboard
+            </a>
+
+        </div>
+
+
+        {% set verified_count = history | selectattr("result", "equalto", "Verified") | list | length %}
+        {% set mismatch_count = history | selectattr("result", "equalto", "Integrity Mismatch") | list | length %}
+        {% set total_count = history | length %}
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-4">
+                <div class="history-stat">
+                    <div class="history-stat-label">Total Records</div>
+                    <div class="history-stat-value">{{ total_count }}</div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="history-stat">
+                    <div class="history-stat-label">Successful Verifications</div>
+                    <div class="history-stat-value text-success">
+                        {{ verified_count }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="history-stat">
+                    <div class="history-stat-label">Integrity Mismatches</div>
+                    <div class="history-stat-value text-danger">
+                        {{ mismatch_count }}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+
+        <section class="history-card">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+
+                <div>
+                    <h2 class="h5 fw-bold mb-1">Verification Records</h2>
+                    <p class="history-subtitle mb-0">
+                        Search and filter recorded verification attempts.
+                    </p>
+                </div>
+
+                <span class="badge text-bg-light border">
+                    Latest 100 Records
+                </span>
+
+            </div>
+
+
+            <div class="history-controls mb-4">
+
+                <input
+                    type="search"
+                    id="historySearch"
+                    placeholder="Search document, ID or filename..."
+                    aria-label="Search verification history"
+                >
+
+                <select id="resultFilter" aria-label="Filter by result">
+                    <option value="all">All Results</option>
+                    <option value="Verified">Verified</option>
+                    <option value="Integrity Mismatch">Integrity Mismatch</option>
+                </select>
+
+            </div>
+
+
+            {% if history %}
+
+            <div class="table-responsive">
+
+                <table class="table table-hover history-table align-middle mb-0">
+
+                    <thead>
+                        <tr>
+                            <th>Document</th>
+                            <th>Document ID</th>
+                            <th>Uploaded File</th>
+                            <th>Date &amp; Time</th>
+                            <th>Result</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="historyTableBody">
+
+                        {% for record in history %}
+
+                        <tr class="history-row"
+                            data-result="{{ record['result'] }}">
+
+                            <td>
+                                <div class="history-document">
+                                    {{ record["title"] or "Unknown Document" }}
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="history-id">
+                                    {{ record["document_id"] or "N/A" }}
+                                </div>
+                            </td>
+
+                            <td class="history-filename">
+                                {{ record["uploaded_filename"] or "N/A" }}
+                            </td>
+
+                            <td>
+                                {{ record["checked_at"] }}
+                            </td>
+
+                            <td>
+                                {% if record["result"] == "Verified" %}
+                                    <span class="history-result history-verified">
+                                        Verified
+                                    </span>
+                                {% else %}
+                                    <span class="history-result history-mismatch">
+                                        Integrity Mismatch
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div id="noMatchingRecords" class="history-empty d-none">
+                <h3 class="h6 fw-bold">No matching records found</h3>
+                <p class="mb-0">Try changing your search or filter.</p>
+            </div>
+
+            <div class="text-muted small mt-3" id="recordCount">
+                Showing {{ total_count }} record(s)
+            </div>
+
+            {% else %}
+
+            <div class="history-empty">
+                <h3 class="h5 fw-bold">No Verification Records Yet</h3>
+                <p class="mb-0">
+                    Verification attempts will appear here after someone uploads a PDF for checking.
+                </p>
+            </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <footer class="text-center text-muted small mt-4">
+            DocVerify © 2026
+            <br>
+            QR-Based Document Authenticity &amp; Integrity Verification
+        </footer>
+
+    </main>
+
+
+    <script>
+        const searchInput = document.getElementById("historySearch");
+        const resultFilter = document.getElementById("resultFilter");
+        const rows = document.querySelectorAll(".history-row");
+        const noMatchingRecords = document.getElementById("noMatchingRecords");
+        const recordCount = document.getElementById("recordCount");
+
+        function filterHistory() {
+            const searchText = searchInput.value.toLowerCase().trim();
+            const selectedResult = resultFilter.value;
+
+            let visibleCount = 0;
+
+            rows.forEach(row => {
+                const rowText = row.innerText.toLowerCase();
+                const rowResult = row.dataset.result;
+
+                const matchesSearch = rowText.includes(searchText);
+
+                const matchesResult =
+                    selectedResult === "all" ||
+                    rowResult === selectedResult;
+
+                const shouldShow = matchesSearch && matchesResult;
+
+                row.style.display = shouldShow ? "" : "none";
+
+                if (shouldShow) {
+                    visibleCount++;
+                }
+            });
+
+            if (noMatchingRecords) {
+                noMatchingRecords.classList.toggle(
+                    "d-none",
+                    visibleCount !== 0
+                );
+            }
+
+            if (recordCount) {
+                recordCount.textContent =
+                    `Showing ${visibleCount} of ${rows.length} record(s)`;
+            }
+        }
+
+        if (searchInput && resultFilter) {
+            searchInput.addEventListener("input", filterHistory);
+            resultFilter.addEventListener("change", filterHistory);
+        }
+    </script>
+
+</body>
+</html>
