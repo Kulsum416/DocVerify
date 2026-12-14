@@ -118,6 +118,27 @@ Open `http://127.0.0.1:5000/login` in your browser.
 - File exceeding 5 MB: Rejected.
 - Dashboard statistics and verification history: Tested.
 
+## Sample Documents
+
+The `sample_documents/` folder contains fictional PDF files provided for testing DocVerify's document registration, integrity verification, and file validation features.
+
+| Sample File | Testing Purpose |
+|---|---|
+| `workshop_certificate.pdf` | Original document verification |
+| `modified_workshop_certificate.pdf` | Modified document verification |
+| `sample_participation.pdf` | Original participation certificate |
+| `TAMPERED SAMPLE PARTICIPATION CERTIFICATE.pdf` | Tampered certificate detection |
+| `modified_test.pdf` | Modified PDF testing |
+| `corrupted_test.pdf` | Corrupted PDF validation |
+| `fake_document.pdf` | Invalid PDF rejection |
+| `large_test.pdf` | File size restriction testing (6 MB) |
+| `Sample_CS_Bootcamp.pdf` | Sample certificate registration |
+| `Sample_Cybersecurity_Certificate.pdf` | Sample certificate registration |
+
+**Note:** These documents contain fictional information and are intended only for academic demonstration and testing.
+
+To use them, open the `sample_documents/` folder in the project directory and select the required PDF through the application.
+
 ## Limitations
 - QR verification links currently use localhost and are intended for local testing.
 - Mobile and public verification require deployment using a publicly accessible HTTPS URL.
