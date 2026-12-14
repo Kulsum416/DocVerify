@@ -136,3 +136,43 @@ Open `http://127.0.0.1:5000/login` in your browser.
 
 ## Conclusion
 DocVerify demonstrates how cryptographic hashing, PDF validation, QR-based verification, and web application security mechanisms can be combined to detect unauthorized modifications to registered PDF documents.
+
+## Application Screenshots
+
+### 1. Admin Dashboard
+The dashboard displays registered documents, verification statistics, recent activity, analytics and security features.
+
+![DocVerify Dashboard](docs/screenshots/dashboard.png)
+
+### 2. Document Registration
+The administrator enters document details and uploads the original PDF for registration.
+
+![Document Registration](docs/screenshots/register-document.png)
+
+### 3. QR Code Generation
+After registration, DocVerify generates a unique document ID and QR code containing the verification link.
+
+![QR Code Generation](docs/screenshots/qr-code.png)
+
+### 4. Successful Document Verification
+When the uploaded PDF matches the registered original, the system displays a Verified result.
+
+![Successful Verification](docs/screenshots/verification-success.png)
+
+### 5. Integrity Mismatch Detection
+When a modified PDF is uploaded, the system detects the difference through SHA-256 hash comparison.
+
+![Integrity Mismatch](docs/screenshots/integrity-mismatch.png)
+
+## Project Documentation
+
+Additional project documentation is available below:
+
+- [System Architecture and Design](docs/architecture.md)
+- [Testing and Results](docs/test-results.md)
+
+## Team Contributions
+
+**Member 1:** Developed the DocVerify application, including frontend design, Flask backend, database integration, SHA-256 hashing, QR code generation, document verification and testing. This implementation was selected as the final version.
+
+**Member 2:** Independently developed an alternative implementation of DocVerify and participated in reviewing and comparing the implementations before finalizing the project version.
